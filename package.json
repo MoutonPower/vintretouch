@@ -1,0 +1,12 @@
+{
+  "name": "vintretouch-netlify",
+  "version": "1.0.0",
+  "description": "VintRetouch Pro - Retouche photo IA avec Nano Banana",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'No build step required'"
+  },
+  "dependencies": {
+    "node-fetch": "^2.7.0"
+  }
+}

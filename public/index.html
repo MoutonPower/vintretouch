@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VintRetouch Pro — Retouche IA Nano Banana</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍌</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #09090b; --bg-card: #18181b; --bg-hover: #27272a;
+            --border: #3f3f46; --text: #fafafa; --text-muted: #a1a1aa;
+            --accent: #f97316; --accent-glow: rgba(249,115,22,0.3);
+            --success: #22c55e; --yellow: #facc15;
+        }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        .bg-glow { position: fixed; inset: 0; background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(249,115,22,0.15), transparent), radial-gradient(ellipse 50% 50% at 100% 100%, rgba(250,204,21,0.1), transparent); pointer-events: none; }
+        header { position: sticky; top: 0; z-index: 50; background: rgba(24,24,27,0.8); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); padding: 0.75rem 1rem; }
+        .header-content { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+        .logo { display: flex; align-items: center; gap: 0.5rem; font-size: 1.25rem; font-weight: 600; }
+        .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), var(--yellow)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+        .logo span { color: var(--accent); }
+        .badges { display: flex; gap: 0.5rem; }
+        .badge { padding: 0.25rem 0.75rem; border-radius: 100px; font-size: 0.7rem; font-weight: 500; }
+        .badge-yellow { background: rgba(250,204,21,0.15); color: var(--yellow); border: 1px solid rgba(250,204,21,0.3); }
+        .badge-blue { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+        main { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem; position: relative; z-index: 1; }
+        .intro { text-align: center; margin-bottom: 1.5rem; }
+        .intro h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .intro p { color: var(--text-muted); }
+        .intro .hl { color: var(--yellow); font-weight: 500; }
+        .grid { display: grid; grid-template-columns: 1fr 320px; gap: 1rem; align-items: start; }
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .badges { display: none; } }
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+        .card-header { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.9rem; }
+        .card-body { padding: 1rem; }
+        .upload-zone { border: 2px dashed var(--border); border-radius: 12px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.2s; background: rgba(39,39,42,0.5); }
+        .upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: rgba(249,115,22,0.05); }
+        .upload-zone.has-image { padding: 1rem; border-style: solid; }
+        .upload-icon { width: 60px; height: 60px; margin: 0 auto 1rem; background: var(--bg-hover); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; }
+        .upload-title { font-weight: 600; margin-bottom: 0.25rem; }
+        .upload-sub { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; }
+        .formats { display: flex; gap: 0.5rem; justify-content: center; }
+        .format { background: var(--bg-hover); padding: 0.2rem 0.6rem; border-radius: 100px; font-size: 0.7rem; color: var(--text-muted); }
+        .preview { display: none; position: relative; }
+        .preview.visible { display: block; }
+        .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .preview-grid.single { grid-template-columns: 1fr; }
+        .preview-item { position: relative; border-radius: 12px; overflow: hidden; background: var(--bg); }
+        .preview-item img { width: 100%; max-height: 350px; object-fit: contain; display: block; }
+        .preview-label { position: absolute; bottom: 0.5rem; left: 0.5rem; background: rgba(0,0,0,0.7); padding: 0.25rem 0.6rem; border-radius: 100px; font-size: 0.7rem; font-weight: 500; }
+        .preview-label.success { background: var(--success); }
+        .remove-btn { position: absolute; top: 0.5rem; right: 0.5rem; width: 32px; height: 32px; background: rgba(0,0,0,0.7); border: none; border-radius: 50%; color: white; cursor: pointer; font-size: 1rem; }
+        .remove-btn:hover { background: #ef4444; }
+        .message { padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.85rem; margin-top: 1rem; display: none; }
+        .message.visible { display: block; }
+        .message.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #f87171; }
+        .message.success { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: var(--success); }
+        .actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+        .btn { flex: 1; padding: 0.75rem 1rem; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.9rem; transition: all 0.2s; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #16a34a; }
+        .btn-secondary { background: var(--bg-hover); color: var(--text); flex: 0; padding: 0.75rem; }
+        .btn-secondary:hover { background: var(--border); }
+        .api-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .api-link { color: var(--accent); font-size: 0.75rem; text-decoration: none; }
+        .api-link:hover { text-decoration: underline; }
+        .input-wrap { position: relative; }
+        .input { width: 100%; padding: 0.7rem 2.5rem 0.7rem 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.85rem; font-family: monospace; }
+        .input:focus { outline: none; border-color: var(--accent); }
+        .input-toggle { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1rem; }
+        .input-hint { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.4rem; }
+        .types { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+        .type-btn { padding: 0.6rem; background: var(--bg); border: 2px solid var(--border); border-radius: 10px; cursor: pointer; text-align: center; transition: all 0.2s; }
+        .type-btn:hover { border-color: var(--accent); }
+        .type-btn.active { border-color: var(--accent); background: rgba(249,115,22,0.1); }
+        .type-icon { font-size: 1.25rem; }
+        .type-name { font-size: 0.75rem; font-weight: 500; margin-top: 0.25rem; }
+        .bgs { display: flex; gap: 0.5rem; justify-content: center; }
+        .bg-btn { width: 40px; height: 40px; border-radius: 8px; border: 3px solid transparent; cursor: pointer; transition: all 0.15s; }
+        .bg-btn:hover { transform: scale(1.1); }
+        .bg-btn.active { border-color: var(--accent); }
+        .bg-white { background: linear-gradient(135deg, #fefefe, #f5f5f5); }
+        .bg-cream { background: linear-gradient(135deg, #f5f0e8, #ebe5db); }
+        .bg-gray { background: linear-gradient(135deg, #e5e5e5, #d4d4d4); }
+        .bg-beige { background: linear-gradient(135deg, #e8ddd0, #d9cdc0); }
+        .bg-sage { background: linear-gradient(135deg, #d1e7d1, #b8d4b8); }
+        .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+        .toggle-row:last-child { border-bottom: none; }
+        .toggle-label { font-size: 0.85rem; font-weight: 500; }
+        .toggle-desc { font-size: 0.7rem; color: var(--text-muted); }
+        .toggle { width: 44px; height: 24px; background: var(--bg); border: none; border-radius: 100px; cursor: pointer; position: relative; transition: background 0.2s; }
+        .toggle.active { background: var(--accent); }
+        .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: white; border-radius: 50%; transition: transform 0.2s; }
+        .toggle.active::after { transform: translateX(20px); }
+        .gen-btn { width: 100%; padding: 1rem; background: linear-gradient(135deg, var(--accent), var(--yellow)); border: none; border-radius: 12px; color: white; font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.2s; box-shadow: 0 4px 20px var(--accent-glow); }
+        .gen-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 30px var(--accent-glow); }
+        .gen-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .gen-btn .spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .cost { text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem; }
+        .cost span { color: var(--success); }
+        .loading-steps { margin-top: 1rem; display: none; }
+        .loading-steps.visible { display: block; }
+        .step { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; color: var(--text-muted); font-size: 0.8rem; }
+        .step.active { color: var(--accent); }
+        .step.done { color: var(--success); }
+        .step-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--bg-hover); display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 600; }
+        .step.active .step-dot { background: rgba(249,115,22,0.2); color: var(--accent); }
+        .step.done .step-dot { background: rgba(34,197,94,0.2); color: var(--success); }
+        .info-card { background: linear-gradient(135deg, rgba(250,204,21,0.1), rgba(249,115,22,0.05)); border: 1px solid rgba(250,204,21,0.2); }
+        .info-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.75rem; }
+        .stat { background: rgba(0,0,0,0.2); border-radius: 8px; padding: 0.5rem; text-align: center; }
+        .stat-value { font-size: 1.1rem; font-weight: 700; color: var(--yellow); }
+        .stat-label { font-size: 0.65rem; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <header>
+        <div class="header-content">
+            <div class="logo"><div class="logo-icon">🍌</div>Vint<span>Retouch</span></div>
+            <div class="badges"><span class="badge badge-yellow">🍌 Nano Banana</span><span class="badge badge-blue">Gemini 2.0</span></div>
+        </div>
+    </header>
+    <main>
+        <div class="intro">
+            <h1>Retouche photo pro avec Nano Banana</h1>
+            <p>Propulsé par <span class="hl">Google Gemini 2.0</span> — #1 sur LMArena</p>
+        </div>
+        <div class="grid">
+            <div class="left">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="upload-zone" id="uploadZone">
+                            <div class="upload-content">
+                                <div class="upload-icon">📸</div>
+                                <div class="upload-title">Déposez votre photo ici</div>
+                                <div class="upload-sub">ou cliquez pour sélectionner</div>
+                                <div class="formats"><span class="format">JPG</span><span class="format">PNG</span><span class="format">WebP</span></div>
+                            </div>
+                            <div class="preview" id="preview">
+                                <div class="preview-grid" id="previewGrid">
+                                    <div class="preview-item"><img id="originalImg" alt="Original"><span class="preview-label">Original</span></div>
+                                    <div class="preview-item" id="resultItem" style="display:none;"><img id="resultImg" alt="Retouché"><span class="preview-label success">Retouché ✨</span></div>
+                                </div>
+                                <button class="remove-btn" id="removeBtn">✕</button>
+                            </div>
+                        </div>
+                        <input type="file" id="fileInput" accept="image/*" hidden>
+                        <div class="message" id="message"></div>
+                        <div class="actions" id="actions" style="display:none;">
+                            <button class="btn btn-success" id="downloadBtn">⬇️ Télécharger HD</button>
+                            <button class="btn btn-secondary" id="retryBtn">🔄</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top:1rem;">
+                    <div class="card-header">🔑 Clé API Google AI</div>
+                    <div class="card-body">
+                        <div class="api-row">
+                            <span style="font-size:0.8rem;color:var(--text-muted);">Gratuite</span>
+                            <a href="https://aistudio.google.com/app/apikey" target="_blank" class="api-link">Obtenir →</a>
+                        </div>
+                        <div class="input-wrap">
+                            <input type="password" class="input" id="apiKey" placeholder="AIzaSy...">
+                            <button class="input-toggle" id="toggleKey">👁️</button>
+                        </div>
+                        <div class="input-hint">Ta clé reste sur ton navigateur</div>
+                    </div>
+                </div>
+            </div>
+            <div class="right">
+                <div class="card">
+                    <div class="card-header">🏷️ Type de produit</div>
+                    <div class="card-body">
+                        <div class="types">
+                            <button class="type-btn active" data-type="clothing"><div class="type-icon">👕</div><div class="type-name">Vêtement</div></button>
+                            <button class="type-btn" data-type="bag"><div class="type-icon">👜</div><div class="type-name">Sac</div></button>
+                            <button class="type-btn" data-type="accessory"><div class="type-icon">🧣</div><div class="type-name">Accessoire</div></button>
+                            <button class="type-btn" data-type="shoes"><div class="type-icon">👟</div><div class="type-name">Chaussures</div></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top:0.75rem;">
+                    <div class="card-header">🖼️ Arrière-plan</div>
+                    <div class="card-body">
+                        <div class="bgs">
+                            <button class="bg-btn bg-white active" data-bg="white"></button>
+                            <button class="bg-btn bg-cream" data-bg="cream"></button>
+                            <button class="bg-btn bg-gray" data-bg="gray"></button>
+                            <button class="bg-btn bg-beige" data-bg="beige"></button>
+                            <button class="bg-btn bg-sage" data-bg="sage"></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top:0.75rem;">
+                    <div class="card-header">⚙️ Options</div>
+                    <div class="card-body">
+                        <div class="toggle-row"><div><div class="toggle-label">Mannequin fantôme</div><div class="toggle-desc">Volume invisible</div></div><button class="toggle active" data-opt="ghost"></button></div>
+                        <div class="toggle-row"><div><div class="toggle-label">Éclairage studio</div><div class="toggle-desc">Lumière pro</div></div><button class="toggle active" data-opt="lighting"></button></div>
+                        <div class="toggle-row"><div><div class="toggle-label">Centrage auto</div><div class="toggle-desc">Cadrage optimal</div></div><button class="toggle active" data-opt="center"></button></div>
+                        <div class="toggle-row"><div><div class="toggle-label">Ombres naturelles</div><div class="toggle-desc">Ombres réalistes</div></div><button class="toggle active" data-opt="shadows"></button></div>
+                    </div>
+                </div>
+                <button class="gen-btn" id="genBtn" disabled><span class="btn-icon">🍌</span><span class="btn-text">Retoucher avec Nano Banana</span></button>
+                <div class="cost">Coût : <span>~$0.02</span> / image</div>
+                <div class="loading-steps" id="loadingSteps">
+                    <div class="step" data-step="1"><span class="step-dot">1</span><span>Analyse de l'image</span></div>
+                    <div class="step" data-step="2"><span class="step-dot">2</span><span>Extraction du produit</span></div>
+                    <div class="step" data-step="3"><span class="step-dot">3</span><span>Génération du fond</span></div>
+                    <div class="step" data-step="4"><span class="step-dot">4</span><span>Rendu final</span></div>
+                </div>
+                <div class="card info-card" style="margin-top:0.75rem;">
+                    <div class="card-body">
+                        <div style="font-weight:600;color:var(--yellow);">🍌 Nano Banana</div>
+                        <div class="info-stats">
+                            <div class="stat"><div class="stat-value">#1</div><div class="stat-label">LMArena</div></div>
+                            <div class="stat"><div class="stat-value">~$0.02</div><div class="stat-label">Par image</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+        const state = { imageBase64: null, mimeType: null, productType: 'clothing', background: 'white', options: { ghost: true, lighting: true, center: true, shadows: true }, resultImage: null };
+        const $ = id => document.getElementById(id);
+        const uploadZone = $('uploadZone'), fileInput = $('fileInput'), preview = $('preview'), previewGrid = $('previewGrid');
+        const originalImg = $('originalImg'), resultImg = $('resultImg'), resultItem = $('resultItem'), removeBtn = $('removeBtn');
+        const message = $('message'), actions = $('actions'), apiKeyInput = $('apiKey'), genBtn = $('genBtn'), loadingSteps = $('loadingSteps');
+        
+        apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
+        updateGenBtn();
+        
+        apiKeyInput.addEventListener('input', () => { localStorage.setItem('gemini_api_key', apiKeyInput.value); updateGenBtn(); });
+        $('toggleKey').addEventListener('click', () => { apiKeyInput.type = apiKeyInput.type === 'password' ? 'text' : 'password'; });
+        
+        uploadZone.addEventListener('click', e => { if (!state.imageBase64) fileInput.click(); });
+        uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+        uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('dragover'); handleFile(e.dataTransfer.files[0]); });
+        fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+        removeBtn.addEventListener('click', e => { e.stopPropagation(); resetUpload(); });
+        
+        function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            state.mimeType = file.type;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const dataUrl = e.target.result;
+                state.imageBase64 = dataUrl.split(',')[1];
+                originalImg.src = dataUrl;
+                uploadZone.classList.add('has-image');
+                uploadZone.querySelector('.upload-content').style.display = 'none';
+                preview.classList.add('visible');
+                previewGrid.classList.add('single');
+                resultItem.style.display = 'none';
+                actions.style.display = 'none';
+                state.resultImage = null;
+                hideMessage();
+                updateGenBtn();
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function resetUpload() {
+            state.imageBase64 = null; state.resultImage = null;
+            uploadZone.classList.remove('has-image');
+            uploadZone.querySelector('.upload-content').style.display = '';
+            preview.classList.remove('visible');
+            actions.style.display = 'none';
+            fileInput.value = '';
+            hideMessage(); updateGenBtn();
+        }
+        
+        document.querySelectorAll('.type-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.productType = btn.dataset.type;
+            });
+        });
+        
+        document.querySelectorAll('.bg-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.bg-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.background = btn.dataset.bg;
+            });
+        });
+        
+        document.querySelectorAll('.toggle').forEach(btn => {
+            btn.addEventListener('click', () => { btn.classList.toggle('active'); state.options[btn.dataset.opt] = btn.classList.contains('active'); });
+        });
+        
+        function updateGenBtn() { genBtn.disabled = !state.imageBase64 || !apiKeyInput.value; }
+        
+        function generatePrompt() {
+            const bgColors = { white: 'clean white background with subtle linen texture', cream: 'warm cream background with soft fabric texture', gray: 'light neutral gray background', beige: 'soft beige background with canvas texture', sage: 'pale sage green background' };
+            const types = {
+                clothing: `Professional e-commerce photo of this clothing.\n${state.options.ghost ? 'Ghost mannequin effect: garment appears worn with volume, NO visible mannequin.' : 'Flat lay.'}\nPRESERVE ALL wear, stains, defects.`,
+                bag: `Professional e-commerce photo of this bag.\n3/4 angle showing depth.\nPRESERVE ALL scratches, wear, defects.`,
+                accessory: `Professional e-commerce photo of this accessory.\n${state.options.ghost ? 'Subtle ghost mannequin.' : 'Flat lay.'}\nPRESERVE ALL texture, wear, defects.`,
+                shoes: `Professional e-commerce photo of these shoes.\n3/4 angle.\nPRESERVE ALL scuffs, creases, wear.`
+            };
+            return `Edit this image for second-hand fashion marketplace.\n\n${types[state.productType]}\n\nBACKGROUND: Replace with ${bgColors[state.background]}.\n\n${state.options.lighting ? 'LIGHTING: Soft diffused natural light.' : ''}\n${state.options.shadows ? 'SHADOWS: Add soft natural drop shadow.' : ''}\n${state.options.center ? 'COMPOSITION: Center product.' : ''}\n\nCRITICAL: Keep 100% of defects. Only change background/lighting. Photorealistic.`;
+        }
+        
+        genBtn.addEventListener('click', async () => {
+            if (!state.imageBase64 || !apiKeyInput.value) return;
+            genBtn.disabled = true;
+            genBtn.innerHTML = '<span class="spinner">🍌</span> Génération...';
+            loadingSteps.classList.add('visible');
+            hideMessage();
+            
+            let step = 1;
+            const stepInterval = setInterval(() => {
+                document.querySelectorAll('.step').forEach(s => {
+                    const n = parseInt(s.dataset.step);
+                    s.classList.toggle('done', n < step);
+                    s.classList.toggle('active', n === step);
+                });
+                if (step < 4) step++;
+            }, 2500);
+            
+            try {
+                const res = await fetch('/.netlify/functions/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: generatePrompt(), imageBase64: state.imageBase64, mimeType: state.mimeType, apiKey: apiKeyInput.value })
+                });
+                clearInterval(stepInterval);
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Erreur serveur');
+                if (data.success && data.image) {
+                    state.resultImage = `data:${data.image.mimeType};base64,${data.image.data}`;
+                    resultImg.src = state.resultImage;
+                    previewGrid.classList.remove('single');
+                    resultItem.style.display = 'block';
+                    actions.style.display = 'flex';
+                    showMessage('✨ Retouche terminée !', 'success');
+                } else { throw new Error('Aucune image générée'); }
+            } catch (err) { showMessage('⚠️ ' + err.message, 'error'); clearInterval(stepInterval); }
+            finally {
+                genBtn.disabled = false;
+                genBtn.innerHTML = '<span class="btn-icon">🍌</span><span class="btn-text">Retoucher avec Nano Banana</span>';
+                loadingSteps.classList.remove('visible');
+                document.querySelectorAll('.step').forEach(s => s.classList.remove('active', 'done'));
+                updateGenBtn();
+            }
+        });
+        
+        $('downloadBtn').addEventListener('click', () => { if (!state.resultImage) return; const a = document.createElement('a'); a.href = state.resultImage; a.download = `vintretouch-${Date.now()}.png`; a.click(); });
+        $('retryBtn').addEventListener('click', () => { resultItem.style.display = 'none'; previewGrid.classList.add('single'); actions.style.display = 'none'; state.resultImage = null; hideMessage(); });
+        
+        function showMessage(text, type) { message.textContent = text; message.className = `message visible ${type}`; }
+        function hideMessage() { message.classList.remove('visible'); }
+    </script>
+</body>
+</html>
